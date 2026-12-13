@@ -78,6 +78,9 @@
             display: none !important;
         }
 
+
+        /* FULLSCREEN BUTTON */
+
         #unity-fullscreen-button {
             position: absolute;
             bottom: 16px;
@@ -100,6 +103,98 @@
         #unity-fullscreen-button:hover {
             background: rgba(255,255,255,0.2);
         }
+
+
+        /* RETURN TO BOOK BUTTON */
+
+        #return-to-book-button {
+
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+
+            z-index: 100;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            min-height: 38px;
+            padding: 0 16px;
+
+            box-sizing: border-box;
+
+            font-family:
+                "Cinzel", Georgia, serif;
+
+            font-size:
+                clamp(10px, 0.85vw, 13px);
+
+            font-weight: 400;
+            letter-spacing: 0.08em;
+
+            color: #b5a895;
+
+            background:
+                rgba(0,0,0,0.65);
+
+            border:
+                1px solid rgba(181,168,149,0.4);
+
+            border-radius: 3px;
+
+            cursor: pointer;
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity 2s ease,
+                color 0.35s ease,
+                background 0.35s ease,
+                border-color 0.35s ease;
+
+        }
+
+        #return-to-book-button.visible {
+
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+
+        }
+
+        #return-to-book-button:hover {
+
+            color: #e5dccb;
+
+            background:
+                rgba(20,17,14,0.9);
+
+            border-color:
+                rgba(229,220,203,0.8);
+
+        }
+
+        #return-to-book-button:focus-visible {
+
+            outline: 1px solid #e5dccb;
+            outline-offset: 4px;
+
+        }
+
+        #return-to-book-button svg {
+
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+
+        }
+
+
+        /* UNITY WARNING */
 
         #unity-warning {
             position: fixed;
@@ -258,7 +353,7 @@
         }
 
 
-        /* SUBTITLE — SLIGHTLY LARGER AND BRIGHTER */
+        /* SUBTITLE — CORMORANT GARAMOND ITALIC */
 
         .fort-subtitle {
             margin-top: 20px;
@@ -388,6 +483,32 @@
         }
 
 
+        /* SMALL SCREEN BUTTON ADJUSTMENTS */
+
+        @media (max-width: 600px) {
+
+            #return-to-book-button {
+
+                bottom: 10px;
+                left: 10px;
+                padding: 0 10px;
+                min-height: 32px;
+                font-size: 10px;
+
+            }
+
+            #unity-fullscreen-button {
+
+                bottom: 10px;
+                right: 10px;
+                width: 32px;
+                height: 32px;
+
+            }
+
+        }
+
+
         /* REDUCED MOTION SUPPORT */
 
         @media (prefers-reduced-motion: reduce) {
@@ -401,7 +522,8 @@
             }
 
             #fort-loading-screen,
-            #fort-progress-fill {
+            #fort-progress-fill,
+            #return-to-book-button {
                 transition: none;
             }
 
@@ -424,6 +546,36 @@
                 height="1080"
                 tabindex="-1">
             </canvas>
+
+
+            <!-- RETURN TO BOOK BUTTON -->
+
+            <button
+                id="return-to-book-button"
+                type="button"
+                title="Return to the Book — press Esc to release the cursor"
+                aria-label="Return to the Book">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <path d="M19 12H5"/>
+                    <path d="M12 19l-7-7 7-7"/>
+
+                </svg>
+
+                <span>Return to the Book</span>
+
+            </button>
+
+
+            <!-- FULLSCREEN BUTTON -->
 
             <button
                 id="unity-fullscreen-button"
@@ -517,6 +669,81 @@
 
 
     <script>
+
+        /* MAIN BOOK WEBSITE LINK */
+
+        const BOOK_URL = "";
+
+        /*
+        Once the main book website is published,
+        paste its complete URL between the quotation
+        marks above.
+
+        Until then, the button uses browser history
+        when a previous page is available.
+        */
+
+
+        /* RETURN TO BOOK FUNCTION */
+
+        const returnButton =
+            document.getElementById(
+                "return-to-book-button"
+            );
+
+        returnButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!BOOK_URL && window.history.length <= 1) {
+
+                    alert(
+                        "The digital book link will be available soon."
+                    );
+
+                    return;
+
+                }
+
+                if (
+                    document.pointerLockElement &&
+                    document.exitPointerLock
+                ) {
+
+                    document.exitPointerLock();
+
+                }
+
+                if (
+                    document.fullscreenElement &&
+                    document.exitFullscreen
+                ) {
+
+                    try {
+
+                        await document.exitFullscreen();
+
+                    } catch (error) {
+
+                        console.warn(error);
+
+                    }
+
+                }
+
+                if (BOOK_URL) {
+
+                    window.location.href = BOOK_URL;
+
+                } else {
+
+                    window.history.back();
+
+                }
+
+            }
+        );
+
 
         /* HORROR DUST ANIMATION */
 
@@ -862,6 +1089,14 @@
 
                         fullscreenButton.style.visibility =
                             "visible";
+
+
+                        /* FADE IN RETURN BUTTON */
+
+                        returnButton.classList.add("visible");
+
+
+                        /* STOP LOADING SCREEN ANIMATION */
 
                         cancelAnimationFrame(dustAnimation);
 
